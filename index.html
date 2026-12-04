@@ -1,48 +1,132 @@
-<!doctype html>
-<html lang="pt-BR" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>Modelo de Jogo — Jogos VR</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="app">
-      <header class="top">
-        <div>
-          <span class="kicker">Modelo</span>
-          <h1 id="title">Clique no Alvo</h1>
-          <p class="subtitle">Troque este jogo pelo seu. O contrato já está pronto.</p>
-        </div>
-        <button id="restart" class="btn" type="button">Reiniciar</button>
-      </header>
-
-      <main>
-        <div class="hud">
-          <span class="pill">Alvos: <strong id="score">0</strong>/<span id="total">10</span></span>
-          <span class="pill">Tempo: <strong id="timer">0,0s</strong></span>
-        </div>
-
-        <div id="board" class="board" aria-label="Área do jogo">
-          <p id="start-hint" class="start-hint">Clique no alvo para começar</p>
-        </div>
-      </main>
-
-      <footer class="bottom">
-        <p>Este é o arquivo <code>game.js</code>. Leia os comentários e adapte.</p>
-      </footer>
-    </div>
-
-    <div id="result" class="overlay" hidden>
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
-        <div class="modal-icon" aria-hidden="true">🎯</div>
-        <h2 id="result-title">Muito bem!</h2>
-        <p id="result-text">Você concluiu o jogo.</p>
-        <button id="play-again" class="btn btn-primary full" type="button">Jogar de novo</button>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strawberry - Horta e Educação Financeira</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app" class="container">
+    <!-- Cabeçalho com título, fase e contador de dimas -->
+    <header class="topo">
+      <div class="titulo-grupo">
+        <h1>🍓 Strawberry</h1>
+        <span id="indicador-fase" class="badge">Fase 1/5: Rua</span>
       </div>
-    </div>
+      <div class="status-grupo">
+        <div class="moeda-box" aria-label="Saldo de Dimas">
+          <span class="icone-dima" aria-hidden="true">💎</span>
+          <span id="saldo-dimas">0</span>
+          <span class="texto-dima">dimas</span>
+        </div>
+        <button id="btn-tema" class="btn-secundario" type="button" aria-label="Alternar tema claro e escuro">🌓</button>
+      </div>
+    </header>
 
-    <script src="game.js"></script>
-  </body>
+    <!-- Tela 1: Escolha de visual (Skin) e início -->
+    <section id="tela-inicio" class="tela ativa">
+      <h2>Monte sua horta de morangos!</h2>
+      <p class="descricao">
+        Corra pelas pistas para coletar sementes, venda seus morangos por <strong>dimas</strong> (diamantes rosas) e decida com sabedoria o que comprar para deixar a horta completa!
+      </p>
+
+      <div class="painel-skin">
+        <h3>Escolha o visual do personagem:</h3>
+        <div class="opcoes-skin">
+          <button type="button" class="btn-skin selecionado" data-genero="feminino">
+            <span class="avatar-preview">👧🏽</span>
+            <span>Jardineira</span>
+          </button>
+          <button type="button" class="btn-skin" data-genero="masculino">
+            <span class="avatar-preview">👦🏽</span>
+            <span>Jardineiro</span>
+          </button>
+        </div>
+
+        <div class="opcoes-cor">
+          <span>Cor da roupa:</span>
+          <button type="button" class="btn-cor selecionado" data-cor="#e11d48" aria-label="Roupa Rosa Morango" style="background-color: #e11d48;"></button>
+          <button type="button" class="btn-cor" data-cor="#16a34a" aria-label="Roupa Verde Folha" style="background-color: #16a34a;"></button>
+          <button type="button" class="btn-cor" data-cor="#2563eb" aria-label="Roupa Azul Céu" style="background-color: #2563eb;"></button>
+        </div>
+      </div>
+
+      <button id="btn-iniciar" class="btn-principal" type="button">Começar Fase 1</button>
+    </section>
+
+    <!-- Tela 2: Corrida para pegar sementes -->
+    <section id="tela-corrida" class="tela">
+      <div class="barra-progresso-info">
+        <span>Sementes coletadas: <strong id="sementes-coletadas">0</strong> / <strong id="sementes-meta">5</strong></span>
+        <span>Vidas: <strong id="vidas-corrida">❤️❤️❤️</strong></span>
+      </div>
+
+      <div id="pista" class="pista cenario-rua" role="region" aria-label="Pista de corrida">
+        <div class="faixa" data-faixa="0"></div>
+        <div class="faixa" data-faixa="1"></div>
+        <div class="faixa" data-faixa="2"></div>
+
+        <!-- Personagem controlado pelo jogador -->
+        <div id="jogador" class="jogador" style="--cor-roupa: #e11d48;">
+          <span id="jogador-rosto" class="rosto">👧🏽</span>
+          <span class="roupa"></span>
+        </div>
+
+        <!-- Itens e obstáculos aparecem aqui via JavaScript -->
+        <div id="camada-objetos" class="camada-objetos"></div>
+      </div>
+
+      <!-- Controles grandes para celular e teclado -->
+      <div class="controles-pista">
+        <button id="btn-esquerda" class="btn-controle" type="button" aria-label="Mover para a esquerda">⬅️ Esquerda</button>
+        <button id="btn-direita" class="btn-controle" type="button" aria-label="Mover para a direita">Direita ➡️</button>
+      </div>
+      <p class="dica-teclado">Dica: use os botões acima ou as setas ◀ ▶ do teclado para desviar das pedras e pegar sementes.</p>
+    </section>
+
+    <!-- Tela 3: Horta e Desafio de Compra -->
+    <section id="tela-loja" class="tela">
+      <div class="resumo-colheita">
+        <h2>🌱 Sua Horta Evoluindo</h2>
+        <p id="texto-colheita">Você plantou as sementes e colheu morangos fresquinhos!</p>
+        <div id="visual-horta" class="visual-horta" aria-label="Itens da horta">
+          <!-- Itens comprados aparecem aqui -->
+        </div>
+      </div>
+
+      <div class="desafio-box">
+        <h3 id="titulo-desafio">Desafio de Compra Consciente</h3>
+        <p id="pergunta-desafio" class="pergunta-texto"></p>
+        <div id="opcoes-compra" class="opcoes-compra">
+          <!-- Botões de escolha gerados via JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Tela 4: Feedback educativo entre rodadas -->
+    <section id="tela-feedback" class="tela">
+      <div id="card-feedback" class="card-feedback">
+        <div id="icone-feedback" class="icone-grande">🍓</div>
+        <h2 id="titulo-feedback">Muito bem!</h2>
+        <p id="mensagem-feedback"></p>
+        <button id="btn-proximo" class="btn-principal" type="button">Próxima Fase</button>
+      </div>
+    </section>
+
+    <!-- Tela 5: Vitória / Fim do Jogo -->
+    <section id="tela-fim" class="tela">
+      <h2>🎉 Horta Completa!</h2>
+      <p id="resumo-final" class="descricao"></p>
+      <div id="horta-final" class="visual-horta final"></div>
+      <div class="placar-final">
+        <p>Pontuação final: <strong id="pontuacao-final">0</strong> pontos</p>
+        <p>Dimas economizados: <strong id="dimas-finais">0</strong> 💎</p>
+      </div>
+      <button id="btn-reiniciar" class="btn-principal" type="button">Jogar Novamente</button>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
 </html>
